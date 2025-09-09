@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pair_info.name }} - STT{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center py-4">
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-language"></i> {{ pair_info.name }}
+                </h1>
+                <p class="lead mb-0">Direct Speech-to-Text Conversion</p>
+                <small class="opacity-75">{{ pair_info.source|upper }} → {{ pair_info.target|upper }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Conversion Interface -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-microphone"></i> Audio Input</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="audioFile" class="form-label">Upload Audio File:</label>
+                    <input type="file" class="form-control" id="audioFile" 
+                           accept="audio/*" onchange="handleFileSelect()">
+                    <div class="form-text">Supported formats: MP3, WAV, M4A, OGG</div>
+                </div>
+                
+                <div class="mb-3">
+                    <audio id="audioPreview" controls class="w-100 d-none">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Or Record Audio:</h6>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" id="recordBtn" onclick="toggleRecording()">
+                            <i class="fas fa-microphone"></i> Start Recording
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="stopBtn" onclick="stopRecording()" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                    <div id="recordingStatus" class="mt-2 text-muted"></div>
+                </div>
+                
+                <button type="button" class="btn btn-success btn-lg w-100" onclick="convertAudio()" id="convertBtn" disabled>
+                    <i class="fas fa-play"></i> Convert to {{ pair_info.target|upper }}
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-text-width"></i> Output ({{ pair_info.target|upper }})</h5>
+            </div>
+            <div class="card-body">
+                <div id="loadingIndicator" class="text-center d-none">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Converting...</span>
+                    </div>
+                    <p class="mt-2">Converting speech to text...</p>
+                </div>
+                
+                <div id="resultContainer" class="d-none">
+                    <div class="mb-3">
+                        <label class="form-label">Original Text ({{ pair_info.source|upper }}):</label>
+                        <div id="originalText" class="form-control bg-light" style="min-height: 80px;"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Translated Text ({{ pair_info.target|upper }}):</label>
+                        <div id="translatedText" class="form-control bg-light" style="min-height: 80px;"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            Translation Method: <span id="translationMethod"></span>
+                        </small>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-success" onclick="copyToClipboard()">
+                            <i class="fas fa-copy"></i> Copy Text
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearResults()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="errorContainer" class="d-none">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="errorMessage"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Card -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle"></i> Language Pair Information</h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Source Language:</strong> {{ pair_info.source|upper }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Target Language:</strong> {{ pair_info.target|upper }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Conversion Type:</strong> STT + Direct Translation
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let mediaRecorder;
+let recordedChunks = [];
+let currentAudioFile = null;
+
+function handleFileSelect() {
+    const fileInput = document.getElementById('audioFile');
+    const file = fileInput.files[0];
+    
+    if (file) {
+        currentAudioFile = file;
+        
+        // Show audio preview
+        const audioPreview = document.getElementById('audioPreview');
+        audioPreview.src = URL.createObjectURL(file);
+        audioPreview.classList.remove('d-none');
+        
+        // Enable convert button
+        document.getElementById('convertBtn').disabled = false;
+    }
+}
+
+function toggleRecording() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecording();
+    } else {
+        startRecording();
+    }
+}
+
+function startRecording() {
+    navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+            mediaRecorder = new MediaRecorder(stream);
+            recordedChunks = [];
+            
+            mediaRecorder.ondataavailable = event => {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+            
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'audio/wav' });
+                currentAudioFile = new File([blob], 'recording.wav', { type: 'audio/wav' });
+                
+                // Show audio preview
+                const audioPreview = document.getElementById('audioPreview');
+                audioPreview.src = URL.createObjectURL(blob);
+                audioPreview.classList.remove('d-none');
+                
+                // Enable convert button
+                document.getElementById('convertBtn').disabled = false;
+                
+                // Update UI
+                document.getElementById('recordBtn').innerHTML = '<i class="fas fa-microphone"></i> Start Recording';
+                document.getElementById('recordBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('recordingStatus').textContent = '';
+            };
+            
+            mediaRecorder.start();
+            
+            // Update UI
+            document.getElementById('recordBtn').innerHTML = '<i class="fas fa-pause"></i> Recording...';
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('recordingStatus').textContent = 'Recording in progress...';
+        })
+        .catch(error => {
+            alert('Error accessing microphone: ' + error.message);
+        });
+}
+
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(track => track.stop());
+    }
+}
+
+function convertAudio() {
+    if (!currentAudioFile) {
+        alert('Please select or record an audio file first');
+        return;
+    }
+    
+    // Show loading
+    showLoading();
+    
+    // Create form data
+    const formData = new FormData();
+    formData.append('audio', currentAudioFile);
+    
+    // Make API call
+    fetch(`/api/stt/pair/{{ pair_id }}/convert`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        console.log('STT API Response Status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('STT API Response Data:', data);
+        hideLoading();
+
+        if (data.success) {
+            showResults(data);
+        } else {
+            showError(data.error || 'Conversion failed');
+        }
+    })
+    .catch(error => {
+        console.error('STT API Error:', error);
+        hideLoading();
+        showError('Network error: ' + error.message);
+    });
+}
+
+function showLoading() {
+    document.getElementById('loadingIndicator').classList.remove('d-none');
+    document.getElementById('resultContainer').classList.add('d-none');
+    document.getElementById('errorContainer').classList.add('d-none');
+}
+
+function hideLoading() {
+    document.getElementById('loadingIndicator').classList.add('d-none');
+}
+
+function showResults(data) {
+    console.log('Showing STT results:', data);
+
+    // Show original and translated text
+    document.getElementById('originalText').textContent = data.original_text;
+    document.getElementById('translatedText').textContent = data.translated_text;
+    document.getElementById('translationMethod').textContent = data.translation_method;
+
+    // Show results container
+    document.getElementById('resultContainer').classList.remove('d-none');
+    console.log('STT Results container shown');
+}
+
+function showError(message) {
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorContainer').classList.remove('d-none');
+}
+
+function copyToClipboard() {
+    const translatedText = document.getElementById('translatedText').textContent;
+    navigator.clipboard.writeText(translatedText).then(() => {
+        alert('Text copied to clipboard!');
+    }).catch(err => {
+        alert('Failed to copy text: ' + err.message);
+    });
+}
+
+function clearResults() {
+    document.getElementById('audioFile').value = '';
+    document.getElementById('audioPreview').classList.add('d-none');
+    document.getElementById('resultContainer').classList.add('d-none');
+    document.getElementById('errorContainer').classList.add('d-none');
+    document.getElementById('convertBtn').disabled = true;
+    
+    currentAudioFile = null;
+    
+    // Clear any recording state
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecording();
+    }
+}
+</script>
+{% endblock %}

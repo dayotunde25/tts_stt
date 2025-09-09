@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TTS-STT{% endblock %}
+
+{% block content %}
+<!-- Welcome Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-primary text-white animate__animated animate__fadeInDown" style="background-image: url('/static/images/TTS-STT_onbnard.png'); background-size: cover; background-position: center; background-blend-mode: overlay;">
+            <div class="card-body text-center py-5">
+                <h1 class="display-5 fw-bold mb-3">
+                    <img src="/static/images/Settings_Icon.png" alt="Dashboard" style="width: 2rem; height: 2rem; margin-right: 0.5rem;"> Welcome, {{ username }}!
+                </h1>
+                <p class="lead mb-4">Your TTS-STT conversion dashboard</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('tts') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-volume-up"></i> Text to Speech
+                    </a>
+                    <a href="{{ url_for('stt') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-microphone"></i> Speech to Text
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card text-center animate__animated animate__fadeInUp">
+            <div class="card-body">
+                <img src="/static/images/Text_Document_Icon.png" alt="Total Files" class="mb-3" style="width: 3rem; height: 3rem;">
+                <h3 class="fw-bold">0</h3>
+                <p class="text-muted mb-0">Total Files</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+            <div class="card-body">
+                <img src="/static/images/Download_Icon.png" alt="Conversions" class="mb-3" style="width: 3rem; height: 3rem;">
+                <h3 class="fw-bold">0</h3>
+                <p class="text-muted mb-0">Conversions</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card-body">
+                <img src="/static/images/Waveform_Icon.png" alt="TTS Conversions" class="mb-3" style="width: 3rem; height: 3rem;">
+                <h3 class="fw-bold">0</h3>
+                <p class="text-muted mb-0">TTS Conversions</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+            <div class="card-body">
+                <img src="/static/images/Microphone_Icon.png" alt="STT Conversions" class="mb-3" style="width: 3rem; height: 3rem;">
+                <h3 class="fw-bold">0</h3>
+                <p class="text-muted mb-0">STT Conversions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card h-100 animate__animated animate__fadeInLeft">
+            <div class="card-body text-center">
+                <i class="fas fa-volume-up fa-4x text-primary mb-4"></i>
+                <h4 class="card-title">Text to Speech</h4>
+                <p class="card-text text-muted">
+                    Convert your text into natural-sounding speech with AI-powered voice synthesis.
+                </p>
+                <a href="{{ url_for('tts') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-play"></i> Start Converting
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100 animate__animated animate__fadeInRight">
+            <div class="card-body text-center">
+                <i class="fas fa-microphone fa-4x text-success mb-4"></i>
+                <h4 class="card-title">Speech to Text</h4>
+                <p class="card-text text-muted">
+                    Transform audio files into accurate text transcriptions with automatic language detection.
+                </p>
+                <a href="{{ url_for('stt') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-upload"></i> Upload Audio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card animate__animated animate__fadeInUp">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history"></i> Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_conversions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-cog"></i> Type</th>
+                                <th><i class="fas fa-language"></i> Language</th>
+                                <th><i class="fas fa-check-circle"></i> Status</th>
+                                <th><i class="fas fa-calendar"></i> Date</th>
+                                <th><i class="fas fa-file"></i> Input</th>
+                                <th><i class="fas fa-download"></i> Output</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for conversion in recent_conversions %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if conversion.conversion_type == 'tts' else 'success' }}">
+                                        <i class="fas fa-{{ 'volume-up' if conversion.conversion_type == 'tts' else 'microphone' }}"></i>
+                                        {{ conversion.conversion_type.upper() }}
+                                    </span>
+                                </td>
+                                <td>{{ conversion.language }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if conversion.status == 'completed' else 'danger' if conversion.status == 'failed' else 'warning' }}">
+                                        <i class="fas fa-{{ 'check' if conversion.status == 'completed' else 'times' if conversion.status == 'failed' else 'clock' }}"></i>
+                                        {{ conversion.status.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ conversion.created_at[:19].replace('T', ' ') if conversion.created_at else 'Unknown' }}</td>
+                                <td>
+                                    {% if conversion.input_filename %}
+                                        <small class="text-muted">{{ conversion.input_filename }}</small>
+                                    {% else %}
+                                        <small class="text-muted">Direct text</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if conversion.output_file_id and conversion.status == 'completed' %}
+                                        <a href="{{ url_for('api_download_file', file_id=conversion.output_file_id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-download"></i> Download
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('files') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-folder"></i> View All Files
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No conversions yet</h5>
+                    <p class="text-muted">Start by converting some text to speech or speech to text!</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ url_for('tts') }}" class="btn btn-primary">
+                            <i class="fas fa-volume-up"></i> Try TTS
+                        </a>
+                        <a href="{{ url_for('stt') }}" class="btn btn-success">
+                            <i class="fas fa-microphone"></i> Try STT
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animated counters for statistics
+    function animateCounter(element, target, duration = 2000) {
+        const start = 0;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Easing function for smooth animation
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const current = Math.floor(start + (target - start) * easeOutQuart);
+
+            element.textContent = current;
+
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            }
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    // Trigger counter animations when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate statistics counters
+        const statCards = document.querySelectorAll('.card .fw-bold');
+        const demoValues = [42, 156, 89, 67]; // Demo values for Total Files, Conversions, TTS, STT
+
+        statCards.forEach((card, index) => {
+            if (card.textContent === '0') {
+                animateCounter(card, demoValues[index] || 0);
+            }
+        });
+    });
+
+    // Enhanced hover effects with interactive animations
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.03)';
+            this.style.boxShadow = '0 15px 35px rgba(0,0,0,0.1)';
+            this.style.transition = 'all 0.3s ease';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+            this.style.boxShadow = '';
+        });
+    });
+
+    // Add click animation to action buttons
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+    });
+
+    // Auto-refresh stats every 30 seconds with visual feedback
+    setInterval(function() {
+        // Add loading animation to stat cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.style.opacity = '0.7';
+            setTimeout(() => {
+                card.style.opacity = '1';
+            }, 500);
+        });
+        console.log('Stats refresh interval');
+    }, 30000);
+</script>
+{% endblock %}

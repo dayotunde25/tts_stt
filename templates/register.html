@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Register - TTS-STT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card animate__animated animate__fadeInUp">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <img src="/static/images/logo.png" alt="Logo" class="mb-3" style="width: 100px; height: auto;">
+                    <h2 class="card-title">Join TTS-STT!</h2>
+                    <p class="text-muted">Create your account to get started</p>
+                </div>
+                
+                <form method="POST" id="registerForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               placeholder="Choose a username" required minlength="3">
+                        <div class="form-text">At least 3 characters</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Create a password" required minlength="8">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">At least 8 characters</div>
+                        
+                        <!-- Password Strength Indicator -->
+                        <div class="mt-2">
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar" id="passwordStrength" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <small id="passwordStrengthText" class="text-muted"></small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">
+                            <i class="fas fa-lock"></i> Confirm Password
+                        </label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                               placeholder="Confirm your password" required>
+                        <div id="passwordMatch" class="form-text"></div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg" id="registerBtn">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center">
+                    <p class="mb-0">Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-decoration-none">
+                            <strong>Sign in here</strong>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features Preview -->
+        <div class="card mt-4 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card-body">
+                <h5 class="card-title text-center">
+                    <i class="fas fa-star text-warning"></i> What You'll Get
+                </h5>
+                <div class="row g-3 text-center">
+                    <div class="col-4">
+                        <i class="fas fa-volume-up fa-2x text-primary mb-2"></i>
+                        <p class="small mb-0">Text to Speech</p>
+                    </div>
+                    <div class="col-4">
+                        <i class="fas fa-microphone fa-2x text-success mb-2"></i>
+                        <p class="small mb-0">Speech to Text</p>
+                    </div>
+                    <div class="col-4">
+                        <i class="fas fa-globe fa-2x text-info mb-2"></i>
+                        <p class="small mb-0">8 Languages</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const password = document.getElementById('password');
+        const icon = this.querySelector('i');
+        
+        if (password.type === 'password') {
+            password.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            password.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+    
+    // Password strength checker
+    document.getElementById('password').addEventListener('input', function() {
+        const password = this.value;
+        const strengthBar = document.getElementById('passwordStrength');
+        const strengthText = document.getElementById('passwordStrengthText');
+        
+        let strength = 0;
+        let feedback = [];
+        
+        if (password.length >= 8) strength += 25;
+        else feedback.push('8+ characters');
+        
+        if (/[a-z]/.test(password)) strength += 25;
+        else feedback.push('lowercase');
+        
+        if (/[A-Z]/.test(password)) strength += 25;
+        else feedback.push('uppercase');
+        
+        if (/[0-9]/.test(password)) strength += 25;
+        else feedback.push('numbers');
+        
+        strengthBar.style.width = strength + '%';
+        
+        if (strength < 50) {
+            strengthBar.className = 'progress-bar bg-danger';
+            strengthText.textContent = 'Weak - Add: ' + feedback.join(', ');
+            strengthText.className = 'text-danger';
+        } else if (strength < 75) {
+            strengthBar.className = 'progress-bar bg-warning';
+            strengthText.textContent = 'Fair - Add: ' + feedback.join(', ');
+            strengthText.className = 'text-warning';
+        } else if (strength < 100) {
+            strengthBar.className = 'progress-bar bg-info';
+            strengthText.textContent = 'Good - Add: ' + feedback.join(', ');
+            strengthText.className = 'text-info';
+        } else {
+            strengthBar.className = 'progress-bar bg-success';
+            strengthText.textContent = 'Strong password!';
+            strengthText.className = 'text-success';
+        }
+    });
+    
+    // Password match checker
+    document.getElementById('confirm_password').addEventListener('input', function() {
+        const password = document.getElementById('password').value;
+        const confirmPassword = this.value;
+        const matchDiv = document.getElementById('passwordMatch');
+        
+        if (confirmPassword === '') {
+            matchDiv.textContent = '';
+            return;
+        }
+        
+        if (password === confirmPassword) {
+            matchDiv.innerHTML = '<i class="fas fa-check text-success"></i> Passwords match';
+            matchDiv.className = 'form-text text-success';
+        } else {
+            matchDiv.innerHTML = '<i class="fas fa-times text-danger"></i> Passwords do not match';
+            matchDiv.className = 'form-text text-danger';
+        }
+    });
+    
+    // Form submission with loading state
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            return;
+        }
+        
+        const btn = document.getElementById('registerBtn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+        btn.disabled = true;
+    });
+    
+    // Add input animations
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.02)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+        });
+    });
+</script>
+{% endblock %}

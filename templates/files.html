@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Files - TTS-STT{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-info text-white animate__animated animate__fadeInDown">
+            <div class="card-body text-center py-4">
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-folder"></i> File Management
+                </h1>
+                <p class="lead mb-0">Manage your uploaded files and conversion outputs</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Options -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card animate__animated animate__fadeInLeft">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-filter"></i> Filter Files
+                </h5>
+                <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" name="fileType" id="all" value="" checked>
+                    <label class="btn btn-outline-primary" for="all">All Files</label>
+                    
+                    <input type="radio" class="btn-check" name="fileType" id="text" value="text">
+                    <label class="btn btn-outline-primary" for="text">Text</label>
+                    
+                    <input type="radio" class="btn-check" name="fileType" id="audio" value="audio">
+                    <label class="btn btn-outline-primary" for="audio">Audio</label>
+                    
+                    <input type="radio" class="btn-check" name="fileType" id="output" value="output">
+                    <label class="btn btn-outline-primary" for="output">Output</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card animate__animated animate__fadeInRight">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-chart-bar"></i> File Statistics
+                </h5>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h6 class="text-primary">{{ files|length if files else 0 }}</h6>
+                        <small class="text-muted">Total Files</small>
+                    </div>
+                    <div class="col-4">
+                        <h6 class="text-success">
+                            {% set output_count = 0 %}
+                            {% if files %}
+                                {% for file in files %}
+                                    {% if file.file_type == 'output' %}
+                                        {% set output_count = output_count + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                            {{ output_count }}
+                        </h6>
+                        <small class="text-muted">Outputs</small>
+                    </div>
+                    <div class="col-4">
+                        <h6 class="text-info">
+                            {% set total_size = 0 %}
+                            {% if files %}
+                                {% for file in files %}
+                                    {% set total_size = total_size + file.file_size %}
+                                {% endfor %}
+                            {% endif %}
+                            {{ "%.1f"|format(total_size / (1024*1024)) }} MB
+                        </h6>
+                        <small class="text-muted">Total Size</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Files List -->
+<div class="card animate__animated animate__fadeInUp">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list"></i> Your Files
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if files %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="filesTable">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-file"></i> Name</th>
+                        <th><i class="fas fa-tag"></i> Type</th>
+                        <th><i class="fas fa-hdd"></i> Size</th>
+                        <th><i class="fas fa-file-code"></i> Format</th>
+                        <th><i class="fas fa-calendar"></i> Uploaded</th>
+                        <th><i class="fas fa-cogs"></i> Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in files %}
+                    <tr data-file-type="{{ file.file_type }}">
+                        <td>
+                            <i class="fas fa-{{ 'file-text' if file.file_type == 'text' else 'file-audio' if file.file_type == 'audio' else 'file-download' }}"></i>
+                            <strong>{{ file.original_filename }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ 'primary' if file.file_type == 'text' else 'success' if file.file_type == 'audio' else 'info' }}">
+                                {{ file.file_type.title() }}
+                            </span>
+                        </td>
+                        <td>{{ "%.1f"|format(file.file_size / 1024) }} KB</td>
+                        <td>
+                            <code>{{ file.mime_type.split('/')[-1] if file.mime_type else 'unknown' }}</code>
+                        </td>
+                        <td>
+                            <small>{{ file.uploaded_at[:19].replace('T', ' ') if file.uploaded_at else 'Unknown' }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                {% if file.file_type == 'audio' or file.file_type == 'output' %}
+                                <button type="button" class="btn btn-outline-primary" 
+                                        onclick="previewAudio({{ file.id }}, '{{ file.original_filename }}')">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                {% endif %}
+                                <a href="{{ url_for('api_download_file', file_id=file.id) }}" 
+                                   class="btn btn-outline-success">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger" 
+                                        onclick="deleteFile({{ file.id }}, '{{ file.original_filename }}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">No files yet</h5>
+            <p class="text-muted">Upload some files or create conversions to see them here!</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('tts') }}" class="btn btn-primary">
+                    <i class="fas fa-volume-up"></i> Try TTS
+                </a>
+                <a href="{{ url_for('stt') }}" class="btn btn-success">
+                    <i class="fas fa-microphone"></i> Try STT
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Audio Preview Modal -->
+<div class="modal fade" id="audioPreviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-play"></i> Audio Preview
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <h6 id="previewFileName" class="mb-3"></h6>
+                <audio controls class="w-100" id="modalAudioPlayer">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="#" id="modalDownloadBtn" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // File type filtering
+    document.querySelectorAll('input[name="fileType"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const filterType = this.value;
+            const rows = document.querySelectorAll('#filesTable tbody tr');
+            
+            rows.forEach(row => {
+                const fileType = row.getAttribute('data-file-type');
+                if (filterType === '' || fileType === filterType) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Audio preview function
+    function previewAudio(fileId, fileName) {
+        document.getElementById('previewFileName').textContent = fileName;
+        document.getElementById('modalAudioPlayer').src = `/api/files/${fileId}/preview`;
+        document.getElementById('modalDownloadBtn').href = `/api/files/${fileId}/download`;
+        
+        const modal = new bootstrap.Modal(document.getElementById('audioPreviewModal'));
+        modal.show();
+    }
+    
+    // Delete file function
+    function deleteFile(fileId, fileName) {
+        if (confirm(`Are you sure you want to delete "${fileName}"?`)) {
+            fetch(`/api/files/${fileId}/delete`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Failed to delete file: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+            });
+        }
+    }
+    
+    // Auto-refresh every 30 seconds
+    setInterval(function() {
+        // You could add AJAX refresh here
+    }, 30000);
+</script>
+{% endblock %}

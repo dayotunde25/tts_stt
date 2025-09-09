@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pair_info.name }} - TTS{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center py-4">
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-language"></i> {{ pair_info.name }}
+                </h1>
+                <p class="lead mb-0">Direct Text-to-Speech Conversion</p>
+                <small class="opacity-75">{{ pair_info.source|upper }} → {{ pair_info.target|upper }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Conversion Interface -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-edit"></i> Input Text ({{ pair_info.source|upper }})</h5>
+            </div>
+            <div class="card-body">
+                <!-- Input Method Selection -->
+                <div class="mb-3">
+                    <label class="form-label">Input Method:</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="inputMethod" id="textInput" value="text" checked>
+                        <label class="btn btn-outline-primary" for="textInput">
+                            <i class="fas fa-keyboard"></i> Text Input
+                        </label>
+
+                        <input type="radio" class="btn-check" name="inputMethod" id="fileInput" value="file">
+                        <label class="btn btn-outline-primary" for="fileInput">
+                            <i class="fas fa-file-upload"></i> File Upload
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Text Input Section -->
+                <div id="textInputSection" class="mb-3">
+                    <label for="inputText" class="form-label">Enter text to convert:</label>
+                    <textarea class="form-control" id="inputText" rows="6"
+                              placeholder="Type your text here..."></textarea>
+                </div>
+
+                <!-- File Input Section -->
+                <div id="fileInputSection" class="mb-3 d-none">
+                    <label for="fileUpload" class="form-label">Upload document:</label>
+                    <input type="file" class="form-control" id="fileUpload"
+                           accept=".txt,.pdf,.docx,.doc" onchange="handleFileSelect()">
+                    <div class="form-text">Supported formats: TXT, PDF, DOCX, DOC</div>
+
+                    <div id="filePreview" class="mt-3 d-none">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-file"></i> File Preview:</h6>
+                                <div id="fileContent" style="max-height: 150px; overflow-y: auto;"></div>
+                                <small class="text-muted">
+                                    File: <span id="fileName"></span> |
+                                    Size: <span id="fileSize"></span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="outputFormat" class="form-label">Output Format:</label>
+                    <select class="form-select" id="outputFormat">
+                        <option value="mp3">MP3</option>
+                        <option value="wav">WAV</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg w-100" onclick="convertContent()" id="convertBtn">
+                    <i class="fas fa-play"></i> Convert to {{ pair_info.target|upper }}
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-volume-up"></i> Output ({{ pair_info.target|upper }})</h5>
+            </div>
+            <div class="card-body">
+                <div id="loadingIndicator" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Converting...</span>
+                    </div>
+                    <p class="mt-2">Converting text to speech...</p>
+                </div>
+                
+                <div id="resultContainer" class="d-none">
+                    <div class="mb-3">
+                        <label class="form-label">Translated Text:</label>
+                        <div id="translatedText" class="form-control bg-light" style="min-height: 100px;"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Audio Output:</label>
+                        <audio id="audioPlayer" controls class="w-100 mb-2">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-success" onclick="downloadAudio()">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearResults()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="errorContainer" class="d-none">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="errorMessage"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Card -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle"></i> Language Pair Information</h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Source Language:</strong> {{ pair_info.source|upper }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Target Language:</strong> {{ pair_info.target|upper }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Conversion Type:</strong> Direct Translation + TTS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentAudioBlob = null;
+let currentFile = null;
+
+// Handle input method switching
+document.addEventListener('DOMContentLoaded', function() {
+    const inputMethodRadios = document.querySelectorAll('input[name="inputMethod"]');
+    inputMethodRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            toggleInputMethod();
+        });
+    });
+});
+
+function toggleInputMethod() {
+    const textInputSection = document.getElementById('textInputSection');
+    const fileInputSection = document.getElementById('fileInputSection');
+    const selectedMethod = document.querySelector('input[name="inputMethod"]:checked').value;
+
+    if (selectedMethod === 'text') {
+        textInputSection.classList.remove('d-none');
+        fileInputSection.classList.add('d-none');
+        clearFilePreview();
+    } else {
+        textInputSection.classList.add('d-none');
+        fileInputSection.classList.remove('d-none');
+        document.getElementById('inputText').value = '';
+    }
+}
+
+function handleFileSelect() {
+    const fileInput = document.getElementById('fileUpload');
+    const file = fileInput.files[0];
+
+    if (file) {
+        currentFile = file;
+
+        // Show file info
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = formatFileSize(file.size);
+
+        // Read file content for preview (if text file)
+        if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                document.getElementById('fileContent').textContent = content.substring(0, 500) + (content.length > 500 ? '...' : '');
+                document.getElementById('filePreview').classList.remove('d-none');
+            };
+            reader.readAsText(file);
+        } else {
+            document.getElementById('fileContent').innerHTML = '<em>File content preview not available for this format</em>';
+            document.getElementById('filePreview').classList.remove('d-none');
+        }
+    }
+}
+
+function clearFilePreview() {
+    document.getElementById('filePreview').classList.add('d-none');
+    document.getElementById('fileUpload').value = '';
+    currentFile = null;
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function convertContent() {
+    const selectedMethod = document.querySelector('input[name="inputMethod"]:checked').value;
+
+    if (selectedMethod === 'text') {
+        convertText();
+    } else {
+        convertFile();
+    }
+}
+
+function convertText() {
+    const text = document.getElementById('inputText').value.trim();
+    const outputFormat = document.getElementById('outputFormat').value;
+
+    if (!text) {
+        alert('Please enter some text to convert');
+        return;
+    }
+
+    // Show loading
+    showLoading();
+
+    // Make API call
+    fetch(`/api/tts/pair/{{ pair_id }}/convert`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            text: text,
+            output_format: outputFormat
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+
+        if (data.success) {
+            showResults(data);
+        } else {
+            showError(data.error || 'Conversion failed');
+        }
+    })
+    .catch(error => {
+        hideLoading();
+        showError('Network error: ' + error.message);
+    });
+}
+
+function convertFile() {
+    if (!currentFile) {
+        alert('Please select a file to convert');
+        return;
+    }
+
+    const outputFormat = document.getElementById('outputFormat').value;
+
+    // Show loading
+    showLoading();
+
+    // Create form data
+    const formData = new FormData();
+    formData.append('file', currentFile);
+    formData.append('output_format', outputFormat);
+
+    // Make API call
+    fetch(`/api/tts/pair/{{ pair_id }}/convert/file`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+
+        if (data.success) {
+            showResults(data);
+        } else {
+            showError(data.error || 'Conversion failed');
+        }
+    })
+    .catch(error => {
+        hideLoading();
+        showError('Network error: ' + error.message);
+    });
+}
+
+function showLoading() {
+    document.getElementById('loadingIndicator').classList.remove('d-none');
+    document.getElementById('resultContainer').classList.add('d-none');
+    document.getElementById('errorContainer').classList.add('d-none');
+}
+
+function hideLoading() {
+    document.getElementById('loadingIndicator').classList.add('d-none');
+}
+
+function showResults(data) {
+    console.log('Showing TTS results:', data);
+
+    // Show translated text
+    document.getElementById('translatedText').textContent = data.translated_text;
+
+    // Create audio blob and set up player
+    if (data.audio && data.audio.audio_data) {
+        const audioData = data.audio.audio_data;
+        const byteCharacters = atob(audioData);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        currentAudioBlob = new Blob([byteArray], { type: `audio/${data.audio.format}` });
+
+        const audioUrl = URL.createObjectURL(currentAudioBlob);
+        const audioPlayer = document.getElementById('audioPlayer');
+        audioPlayer.src = audioUrl;
+
+        console.log('Audio blob created successfully');
+    } else {
+        console.error('No audio data in response');
+        showError('No audio data received');
+        return;
+    }
+
+    // Show results container
+    document.getElementById('resultContainer').classList.remove('d-none');
+    console.log('Results container shown');
+}
+
+function showError(message) {
+    console.error('TTS Pair Error:', message);
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorContainer').classList.remove('d-none');
+}
+
+function downloadAudio() {
+    if (currentAudioBlob) {
+        const url = URL.createObjectURL(currentAudioBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tts_{{ pair_id }}_${Date.now()}.${document.getElementById('outputFormat').value}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+}
+
+function clearResults() {
+    // Clear text input
+    document.getElementById('inputText').value = '';
+
+    // Clear file input
+    clearFilePreview();
+
+    // Reset to text input method
+    document.getElementById('textInput').checked = true;
+    toggleInputMethod();
+
+    // Clear results
+    document.getElementById('resultContainer').classList.add('d-none');
+    document.getElementById('errorContainer').classList.add('d-none');
+
+    if (currentAudioBlob) {
+        URL.revokeObjectURL(document.getElementById('audioPlayer').src);
+        currentAudioBlob = null;
+    }
+}
+</script>
+{% endblock %}

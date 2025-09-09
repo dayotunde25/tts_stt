@@ -1,0 +1,1056 @@
+{% extends "base.html" %}
+
+{% block title %}Speech to Text - TTS-STT{% endblock %}
+
+{% block extra_css %}
+<style>
+    .file-upload-area.highlight {
+        border-color: #28a745 !important;
+        background-color: rgba(40, 167, 69, 0.15) !important;
+    }
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .blink {
+        animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+    }
+
+    .recording-controls .btn {
+        min-width: 150px;
+    }
+
+    .nav-tabs .nav-link {
+        border-radius: 15px 15px 0 0;
+    }
+
+    .nav-tabs .nav-link.active {
+        background: var(--primary-gradient);
+        color: white;
+        border-color: transparent;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-success text-white animate__animated animate__fadeInDown" style="background-image: url('/static/images/STT_Workflow.png'); background-size: cover; background-position: center; background-blend-mode: overlay;">
+            <div class="card-body text-center py-4">
+                <h1 class="display-6 fw-bold mb-2">
+                    <img src="/static/images/STT_Concept.png" alt="Speech to Text" height="50" class="me-2">
+                    Speech to Text
+                </h1>
+                <p class="lead mb-0">Transform your audio into accurate text transcriptions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card animate__animated animate__fadeInLeft">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <img src="/static/images/Settings_Icon.png" alt="Settings" style="width: 1.2rem; height: 1.2rem; margin-right: 0.5rem;"> Conversion Settings
+                </h5>
+                <form id="settingsForm">
+                    <div class="mb-3">
+                        <label for="language" class="form-label">
+                            <i class="fas fa-language"></i> Language
+                        </label>
+                        <select class="form-select" id="language" name="language">
+                            {% for code, name in languages.items() %}
+                            <option value="{{ code }}" {{ 'selected' if code == 'auto' else '' }}>
+                                {{ name }} {% if code != 'auto' %}({{ code.upper() }}){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Auto-detect will identify the language automatically</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="output_format" class="form-label">
+                            <i class="fas fa-file-text"></i> Output Format
+                        </label>
+                        <select class="form-select" id="output_format" name="output_format">
+                            <option value="txt" selected>TXT (Plain text)</option>
+                            <option value="docx">DOCX (Word document)</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card animate__animated animate__fadeInRight">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-info-circle"></i> Supported Formats
+                </h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        MP3, WAV, OGG, M4A, FLAC
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        Maximum 10 minutes duration
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        High accuracy transcription
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        Automatic language detection
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Translation Settings -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card animate__animated animate__fadeInUp">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-globe"></i> Post-Transcription Translation
+                </h5>
+                <p class="text-muted">The transcribed text will be automatically translated to all supported languages.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio Input Options -->
+<div class="card animate__animated animate__fadeInUp">
+    <div class="card-body">
+        <ul class="nav nav-tabs mb-4" id="audioTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload-panel" type="button">
+                    <i class="fas fa-upload"></i> Upload Audio File
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="record-tab" data-bs-toggle="tab" data-bs-target="#record-panel" type="button">
+                    <i class="fas fa-microphone"></i> Record Voice
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="audioTabsContent">
+            <!-- File Upload Tab -->
+            <div class="tab-pane fade show active" id="upload-panel" role="tabpanel">
+                <h5 class="card-title">
+                    <i class="fas fa-upload"></i> Upload Audio File
+                </h5>
+
+                <div class="file-upload-area mb-4" id="fileUploadArea">
+                    <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                    <h5>Upload Audio File</h5>
+                    <p class="text-muted">Drag and drop or click to select</p>
+                    <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.m4a,.flac" class="visually-hidden">
+                    <label for="fileInput" class="btn btn-outline-success">
+                        <i class="fas fa-folder-open"></i> Choose Audio File
+                    </label>
+                </div>
+
+                <div id="fileInfo" class="alert alert-info" style="display: none;">
+                    <!-- File info will be populated by JavaScript -->
+                </div>
+
+                <div class="d-grid">
+                    <button type="button" class="btn btn-success btn-lg" id="convertFileBtn" disabled>
+                        <i class="fas fa-upload"></i> Upload and Convert
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voice Recording Tab -->
+            <div class="tab-pane fade" id="record-panel" role="tabpanel">
+                <h5 class="card-title">
+                    <i class="fas fa-microphone"></i> Record Your Voice
+                </h5>
+
+                <div class="text-center mb-4">
+                    <div class="recording-controls">
+                        <button type="button" class="btn btn-danger btn-lg me-3" id="startRecordBtn">
+                            <i class="fas fa-microphone"></i> Start Recording
+                        </button>
+                        <button type="button" class="btn btn-warning btn-lg me-3" id="stopRecordBtn" disabled>
+                            <i class="fas fa-stop"></i> Stop Recording
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-lg" id="clearRecordBtn" disabled>
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+
+                    <div class="mt-3">
+                        <span id="recordingTime" class="badge bg-danger" style="display: none;">
+                            <i class="fas fa-circle blink"></i> Recording: 00:00
+                        </span>
+                    </div>
+                </div>
+
+                <div id="recordingPreview" class="alert alert-success" style="display: none;">
+                    <h6><i class="fas fa-play"></i> Recording Preview</h6>
+                    <audio controls class="w-100" id="recordedAudio">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <div class="mt-2">
+                        <small class="text-muted">Duration: <span id="recordedDuration"></span></small>
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="button" class="btn btn-success btn-lg" id="convertRecordBtn" disabled>
+                        <i class="fas fa-microphone"></i> Convert Recording
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Multilingual Results Section -->
+<div class="card mt-4" id="multilingualResultCard" style="display: none;">
+    <div class="card-body">
+        <h5 class="card-title text-success">
+            <i class="fas fa-globe"></i> Transcription & Translation Complete!
+        </h5>
+
+        <!-- Language Selector -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <label for="sttLanguageSelector" class="form-label">
+                    <i class="fas fa-language"></i> Select Language to View
+                </label>
+                <select class="form-select" id="sttLanguageSelector">
+                    <!-- Options will be populated dynamically -->
+                </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="small text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    Total Languages: <span id="sttTotalLanguagesCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Language Display -->
+        <div id="sttCurrentLanguageDisplay">
+            <div class="mb-3">
+                <h6 class="text-primary mb-2">
+                    <i class="fas fa-language"></i> <span id="sttCurrentLanguageName">-</span>
+                    <span id="sttTranslationMethodBadge" class="badge bg-info ms-2" style="display: none;"></span>
+                </h6>
+
+                <!-- Text Display -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-text-width"></i> Transcribed/Translated Text
+                    </label>
+                    <textarea class="form-control" id="sttCurrentText" rows="6" readonly></textarea>
+                </div>
+
+                <!-- Error Display -->
+                <div class="alert alert-warning" id="sttTranslationError" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="sttTranslationErrorText">Translation error</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Options -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fas fa-download"></i> Export Current Language
+                </label>
+                <div class="row">
+                    <div class="col-md-6">
+                        <select class="form-select" id="exportFormatSelect">
+                            <option value="txt">Plain Text (.txt)</option>
+                            <option value="docx">Word Document (.docx)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-success w-100" id="exportCurrentBtn">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fas fa-download"></i> Export All Languages
+                </label>
+                <button type="button" class="btn btn-outline-primary w-100" id="exportAllBtn">
+                    <i class="fas fa-download"></i> Export All as ZIP
+                </button>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <button type="button" class="btn btn-outline-secondary w-100" id="newMultilingualTranscriptionBtn">
+                    <i class="fas fa-plus"></i> New Transcription
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Section -->
+<div class="card mt-4" id="progressCard" style="display: none;">
+    <div class="card-body">
+        <h5 class="card-title">
+            <i class="fas fa-cog fa-spin"></i> Processing Audio...
+        </h5>
+        <div class="progress mb-3">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" id="progressBar" 
+                 role="progressbar" style="width: 0%"></div>
+        </div>
+        <p id="progressText" class="text-muted mb-0">Uploading audio file...</p>
+    </div>
+</div>
+
+<!-- Result Section -->
+<div class="card mt-4" id="resultCard" style="display: none;">
+    <div class="card-body">
+        <h5 class="card-title text-success">
+            <i class="fas fa-check-circle"></i> Transcription Complete!
+        </h5>
+
+        <!-- Text Preview and Edit -->
+        <div class="mb-4">
+            <label for="transcriptionText" class="form-label">
+                <i class="fas fa-file-text"></i> Transcribed Text (Editable)
+            </label>
+            <textarea class="form-control" id="transcriptionText" rows="8"
+                      placeholder="Your transcribed text will appear here..."></textarea>
+            <div class="form-text">
+                <span id="wordCount">0</span> words •
+                <span id="charCount">0</span> characters
+                <span id="detectedLanguage" class="ms-3"></span>
+            </div>
+        </div>
+
+        <!-- Export Options -->
+        <div class="mb-3">
+            <label class="form-label">
+                <i class="fas fa-download"></i> Export Options
+            </label>
+            <div class="row">
+                <div class="col-md-6">
+                    <select class="form-select" id="exportFormat">
+                        <option value="txt">Plain Text (.txt)</option>
+                        <option value="docx">Word Document (.docx)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="exportFilename"
+                           placeholder="Enter filename (optional)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row g-2">
+            <div class="col-md-3">
+                <button type="button" class="btn btn-outline-primary w-100" id="copyBtn">
+                    <i class="fas fa-copy"></i> Copy Text
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn btn-outline-secondary w-100" id="editBtn">
+                    <i class="fas fa-edit"></i> Edit Text
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn btn-success w-100" id="exportBtn">
+                    <i class="fas fa-download"></i> Export File
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn btn-outline-info w-100" id="newTranscriptionBtn">
+                    <i class="fas fa-plus"></i> New
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Global variables for recording state
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordingTimer = null;
+        let recordingStartTime = null;
+        let selectedFile = null;
+
+        // Get DOM elements
+        const fileInput = document.getElementById('fileInput');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInfo = document.getElementById('fileInfo');
+        const convertFileBtn = document.getElementById('convertFileBtn');
+
+        // Recording elements
+        const startRecordBtn = document.getElementById('startRecordBtn');
+        const stopRecordBtn = document.getElementById('stopRecordBtn');
+        const clearRecordBtn = document.getElementById('clearRecordBtn');
+        const convertRecordBtn = document.getElementById('convertRecordBtn');
+        const recordingTime = document.getElementById('recordingTime');
+        const recordingPreview = document.getElementById('recordingPreview');
+        const recordedAudio = document.getElementById('recordedAudio');
+        const recordedDuration = document.getElementById('recordedDuration');
+        
+
+        // Check if elements exist
+        if (!fileInput || !fileUploadArea || !fileInfo || !convertFileBtn || !startRecordBtn || !stopRecordBtn || !clearRecordBtn || !convertRecordBtn) {
+            console.error('Required elements not found');
+            return;
+        }
+
+        // Drag and drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileUploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        fileUploadArea.addEventListener('dragenter', () => fileUploadArea.classList.add('highlight'));
+        fileUploadArea.addEventListener('dragover', () => fileUploadArea.classList.add('highlight'));
+        fileUploadArea.addEventListener('dragleave', () => fileUploadArea.classList.remove('highlight'));
+        fileUploadArea.addEventListener('drop', (e) => {
+            fileUploadArea.classList.remove('highlight');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        // Click handler for file upload area
+        fileUploadArea.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                handleFileSelect(this.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            const allowedExtensions = ['mp3', 'wav', 'ogg', 'm4a', 'flac'];
+
+            if (!allowedExtensions.includes(fileExtension)) {
+                alert('Please select a valid audio file (MP3, WAV, OGG, M4A, FLAC)');
+                return;
+            }
+
+            selectedFile = file;
+            const url = URL.createObjectURL(file);
+
+            fileInfo.innerHTML = `
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <i class="fas fa-file-audio"></i>
+                        <strong>${file.name}</strong> (${formatFileSize(file.size)})
+                        <br>
+                        <small class="text-muted" id="fileDuration">Loading duration...</small>
+                    </div>
+                    <div class="col-md-4">
+                        <audio controls class="w-100" id="audioPreviewPlayer" src="${url}">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                </div>
+            `;
+
+            const audioPlayer = document.getElementById('audioPreviewPlayer');
+            if (audioPlayer) {
+                audioPlayer.addEventListener('loadedmetadata', function() {
+                    const duration = Math.round(audioPlayer.duration);
+                    const minutes = Math.floor(duration / 60);
+                    const seconds = duration % 60;
+                    const fileDurationElement = document.getElementById('fileDuration');
+                    if (fileDurationElement) {
+                        fileDurationElement.textContent =
+                            `Duration: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    }
+
+                    if (duration > 600) { // 10 minutes
+                        alert('Audio file is too long. Maximum duration is 10 minutes.');
+                        convertFileBtn.disabled = true;
+                        return;
+                    }
+                });
+            }
+
+            fileInfo.style.display = 'block';
+            convertFileBtn.disabled = false;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        convertFileBtn.addEventListener('click', function() {
+            if (!selectedFile) {
+                alert('Please select an audio file first');
+                return;
+            }
+            convertAudio(selectedFile);
+        });
+
+        // Voice Recording Functionality
+        startRecordBtn.addEventListener('click', startRecording);
+        stopRecordBtn.addEventListener('click', stopRecording);
+        clearRecordBtn.addEventListener('click', clearRecording);
+        convertRecordBtn.addEventListener('click', convertRecording);
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
+                mediaRecorder = new MediaRecorder(stream);
+                recordedChunks = [];
+
+                startRecordBtn.disabled = true;
+                stopRecordBtn.disabled = false;
+                clearRecordBtn.disabled = true;
+                convertRecordBtn.disabled = true;
+
+                recordingStartTime = Date.now();
+                recordingTime.style.display = 'inline-block';
+                recordingTimer = setInterval(updateRecordingTime, 1000);
+
+                mediaRecorder.ondataavailable = function(event) {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = function() {
+                    const blob = new Blob(recordedChunks, {
+                        type: 'audio/wav'
+                    });
+                    const url = URL.createObjectURL(blob);
+
+                    recordedAudio.src = url;
+                    recordingPreview.style.display = 'block';
+
+                    convertRecordBtn.disabled = false;
+                    clearRecordBtn.disabled = false;
+
+                    const duration = ((Date.now() - recordingStartTime) / 1000).toFixed(1);
+                    recordedDuration.textContent = `${duration} seconds`;
+                };
+
+                mediaRecorder.start();
+            } catch (error) {
+                console.error('Error starting recording:', error);
+                alert('Error accessing microphone: ' + error.message);
+                clearRecording();
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+
+            if (recordingTimer) {
+                clearInterval(recordingTimer);
+                recordingTimer = null;
+            }
+
+            startRecordBtn.disabled = false;
+            stopRecordBtn.disabled = true;
+            clearRecordBtn.disabled = false;
+        }
+
+        function clearRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+
+            if (recordingTimer) {
+                clearInterval(recordingTimer);
+                recordingTimer = null;
+            }
+
+            recordedChunks = [];
+            recordingStartTime = null;
+            mediaRecorder = null;
+
+            recordingTime.style.display = 'none';
+            recordingTime.innerHTML = '<i class="fas fa-circle blink"></i> Recording: 00:00';
+            recordingPreview.style.display = 'none';
+
+            startRecordBtn.disabled = false;
+            stopRecordBtn.disabled = true;
+            clearRecordBtn.disabled = true;
+            convertRecordBtn.disabled = true;
+        }
+
+        function updateRecordingTime() {
+            if (recordingStartTime) {
+                const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                recordingTime.innerHTML =
+                    `<i class="fas fa-circle blink"></i> Recording: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function convertRecording() {
+            if (recordedChunks.length === 0) {
+                alert('No recording available');
+                return;
+            }
+            const blob = new Blob(recordedChunks, {
+                type: 'audio/wav'
+            });
+            const file = new File([blob], 'recording.wav', {
+                type: 'audio/wav'
+            });
+            convertAudio(file);
+        }
+
+        function getTranslationSettings() {
+            const targetLanguages = [
+                'en', 'es', 'fr', 'ar', 'it', 'ha', 'ru', 'de', 'ja', 'pt'
+            ];
+            return {
+                target_languages: targetLanguages
+            };
+        }
+
+        function convertAudio(file) {
+            const language = document.getElementById('language').value;
+            const outputFormat = document.getElementById('output_format').value;
+            const translationSettings = getTranslationSettings();
+
+            showProgress();
+            updateProgress(10, 'Uploading audio file...');
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', 'audio');
+
+            fetch('/api/files/upload', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateProgress(50, 'Processing audio...');
+                        
+                        const endpoint = (translationSettings && translationSettings.target_languages.length > 0)
+                            ? '/api/stt/convert/enhanced'
+                            : '/api/stt/convert';
+
+                        const body = {
+                            file_id: data.file_id,
+                            source_language: language,
+                            target_languages: translationSettings ? translationSettings.target_languages : [],
+                            output_format: outputFormat
+                        };
+
+                        return fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(body)
+                        });
+                    } else {
+                        throw new Error(data.error);
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateProgress(100, 'Transcription completed!');
+                        setTimeout(() => {
+                            if (translationSettings && translationSettings.target_languages.length > 0) {
+                                displayMultilingualResults(data.results);
+                            } else {
+                                showResult(data);
+                            }
+                        }, 1000);
+                    } else {
+                        throw new Error(data.error);
+                    }
+                })
+                .catch(error => {
+                    hideProgress();
+                    alert('Error: ' + error.message);
+                });
+        }
+
+        function clearSTTResults() {
+            // Hide all result cards
+            const resultCard = document.getElementById('resultCard');
+            const multilingualResultCard = document.getElementById('multilingualResultCard');
+
+            if (resultCard) resultCard.style.display = 'none';
+            if (multilingualResultCard) multilingualResultCard.style.display = 'none';
+
+            // Clear stored data
+            window.sttMultilingualResultsData = null;
+        }
+
+        function showProgress() {
+            clearSTTResults(); // Clear previous results
+            document.getElementById('progressCard').style.display = 'block';
+            document.getElementById('progressCard').scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = text;
+        }
+
+        function hideProgress() {
+            document.getElementById('progressCard').style.display = 'none';
+        }
+
+        function showResult(data) {
+            hideProgress();
+
+            const transcriptionText = document.getElementById('transcriptionText');
+            transcriptionText.value = data.text;
+            transcriptionText.readOnly = false; // Make editable
+
+            updateTextStats();
+
+            if (data.detected_language) {
+                document.getElementById('detectedLanguage').innerHTML =
+                    `<i class="fas fa-language"></i> Detected: ${data.detected_language}`;
+            }
+
+            transcriptionText.dataset.fileId = data.output_file_id;
+
+            document.getElementById('resultCard').style.display = 'block';
+            document.getElementById('resultCard').scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        function displayMultilingualResults(results) {
+            try {
+                console.log('STT Multilingual results:', results);
+
+                hideProgress();
+
+                // Hide regular result card and show multilingual result card
+                const resultCard = document.getElementById('resultCard');
+                const multilingualResultCard = document.getElementById('multilingualResultCard');
+
+                if (resultCard) resultCard.style.display = 'none';
+                if (multilingualResultCard) multilingualResultCard.style.display = 'block';
+
+                // Store results data for language switching
+                window.sttMultilingualResultsData = results;
+
+                // Get DOM elements
+                const languageSelector = document.getElementById('sttLanguageSelector');
+                const totalLanguagesCount = document.getElementById('sttTotalLanguagesCount');
+
+                if (!languageSelector || !totalLanguagesCount) {
+                    console.error('STT language selector elements not found');
+                    return;
+                }
+
+                // Clear previous options
+                languageSelector.innerHTML = '';
+
+                // Prepare all available results (original + translations)
+                const allResults = {};
+
+                // Add original result
+                if (results.original) {
+                    allResults[results.original.language] = {
+                        ...results.original,
+                        isOriginal: true
+                    };
+                }
+
+                // Add translation results
+                if (results.translations) {
+                    Object.entries(results.translations).forEach(([langCode, translation]) => {
+                        allResults[langCode] = {
+                            ...translation,
+                            isOriginal: false
+                        };
+                    });
+                }
+
+                // Populate dropdown options
+                Object.keys(allResults).forEach(langCode => {
+                    const option = document.createElement('option');
+                    option.value = langCode;
+                    const isOriginal = allResults[langCode].isOriginal;
+                    option.textContent = `${langCode.toUpperCase()}${isOriginal ? ' (Original)' : ''}`;
+                    languageSelector.appendChild(option);
+                });
+
+                // Update total count
+                totalLanguagesCount.textContent = Object.keys(allResults).length;
+
+                // Set up change event listener for dropdown
+                languageSelector.removeEventListener('change', handleSTTLanguageChange);
+                languageSelector.addEventListener('change', handleSTTLanguageChange);
+
+                // Display the first language by default
+                if (languageSelector.options.length > 0) {
+                    languageSelector.selectedIndex = 0;
+                    setTimeout(() => {
+                        handleSTTLanguageChange();
+                    }, 100);
+                }
+
+            } catch (error) {
+                console.error('Error displaying STT multilingual results:', error);
+                alert('Error displaying results: ' + error.message);
+            }
+        }
+
+        function handleSTTLanguageChange() {
+            try {
+                const languageSelector = document.getElementById('sttLanguageSelector');
+                if (!languageSelector) {
+                    console.error('STT Language selector not found');
+                    return;
+                }
+
+                const selectedLang = languageSelector.value;
+                if (!selectedLang) {
+                    console.error('No language selected');
+                    return;
+                }
+
+                const result = getSTTResultForLanguage(selectedLang);
+                if (result) {
+                    displaySTTCurrentLanguageResult(selectedLang, result);
+                } else {
+                    console.error('No STT result found for language:', selectedLang);
+                }
+            } catch (error) {
+                console.error('Error in handleSTTLanguageChange:', error);
+            }
+        }
+
+        function getSTTResultForLanguage(langCode) {
+            if (!window.sttMultilingualResultsData) return null;
+
+            // Check if it's the original language
+            if (window.sttMultilingualResultsData.original && window.sttMultilingualResultsData.original.language === langCode) {
+                return {
+                    ...window.sttMultilingualResultsData.original,
+                    isOriginal: true
+                };
+            }
+
+            // Check translations
+            if (window.sttMultilingualResultsData.translations && window.sttMultilingualResultsData.translations[langCode]) {
+                return {
+                    ...window.sttMultilingualResultsData.translations[langCode],
+                    isOriginal: false
+                };
+            }
+
+            return null;
+        }
+
+        function displaySTTCurrentLanguageResult(langCode, result) {
+            try {
+                console.log('Displaying STT result for language:', langCode);
+                console.log('STT Result data:', result);
+
+                // Get DOM elements
+                const currentLanguageName = document.getElementById('sttCurrentLanguageName');
+                const translationMethodBadge = document.getElementById('sttTranslationMethodBadge');
+                const currentText = document.getElementById('sttCurrentText');
+                const translationError = document.getElementById('sttTranslationError');
+                const translationErrorText = document.getElementById('sttTranslationErrorText');
+
+                // Check if essential elements exist
+                const missingElements = [];
+                if (!currentLanguageName) missingElements.push('sttCurrentLanguageName');
+                if (!currentText) missingElements.push('sttCurrentText');
+
+                if (missingElements.length > 0) {
+                    console.error('Missing essential STT DOM elements:', missingElements);
+                    alert('Error: Some interface elements are missing. Please refresh the page.');
+                    return;
+                }
+
+                // Update language name
+                const displayName = langCode.toUpperCase();
+                currentLanguageName.textContent = `${displayName}${result.isOriginal ? ' (Original)' : ''}`;
+
+                // Show/hide translation method badge
+                if (translationMethodBadge) {
+                    if (!result.isOriginal && result.method) {
+                        translationMethodBadge.textContent = result.method;
+                        translationMethodBadge.style.display = 'inline';
+                    } else {
+                        translationMethodBadge.style.display = 'none';
+                    }
+                }
+
+                // Handle errors
+                if (result.error) {
+                    if (translationError) {
+                        translationError.style.display = 'block';
+                    }
+                    if (translationErrorText) {
+                        translationErrorText.textContent = result.error;
+                    }
+                    currentText.value = result.error;
+                    return;
+                } else {
+                    if (translationError) {
+                        translationError.style.display = 'none';
+                    }
+                }
+
+                // Show text content
+                if (result.text) {
+                    currentText.value = result.text;
+                } else {
+                    currentText.value = 'No text available';
+                }
+
+            } catch (error) {
+                console.error('Error displaying STT language result:', error);
+                alert('Error displaying result: ' + error.message);
+            }
+        }
+
+        function updateTextStats() {
+            const text = document.getElementById('transcriptionText').value;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const chars = text.length;
+            document.getElementById('wordCount').textContent = words;
+            document.getElementById('charCount').textContent = chars;
+        }
+
+        document.getElementById('transcriptionText').addEventListener('input', updateTextStats);
+
+        document.getElementById('editBtn').addEventListener('click', function() {
+            const textarea = document.getElementById('transcriptionText');
+            textarea.readOnly = !textarea.readOnly;
+
+            if (textarea.readOnly) {
+                this.innerHTML = '<i class="fas fa-edit"></i> Edit Text';
+                this.classList.remove('btn-warning');
+                this.classList.add('btn-outline-secondary');
+            } else {
+                this.innerHTML = '<i class="fas fa-save"></i> Save Edit';
+                this.classList.remove('btn-outline-secondary');
+                this.classList.add('btn-warning');
+                textarea.focus();
+            }
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            const text = document.getElementById('transcriptionText').value;
+            const format = document.getElementById('exportFormat').value;
+            const filename = document.getElementById('exportFilename').value || 'transcription';
+
+            if (!text.trim()) {
+                alert('No text to export');
+                return;
+            }
+
+            exportText(text, format, filename);
+        });
+
+        function exportText(text, format, filename) {
+            const blob = new Blob([text], {
+                type: 'text/plain'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filename}.${format}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('newTranscriptionBtn').addEventListener('click', function() {
+            selectedFile = null;
+            clearRecording();
+
+            fileInfo.style.display = 'none';
+            document.getElementById('resultCard').style.display = 'none';
+            convertFileBtn.disabled = true;
+
+            const uploadTab = document.getElementById('upload-tab');
+            if (uploadTab) uploadTab.click();
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const transcriptionText = document.getElementById('transcriptionText');
+            transcriptionText.select();
+            document.execCommand('copy');
+
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            this.classList.add('btn-success');
+            this.classList.remove('btn-outline-primary');
+
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.classList.remove('btn-success');
+                this.classList.add('btn-outline-primary');
+            }, 2000);
+        });
+    });
+</script>
+{% endblock %}

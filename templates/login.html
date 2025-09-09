@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TTS-STT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card animate__animated animate__fadeInUp">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <img src="/static/images/logo.png" alt="Logo" class="mb-3" style="width: 100px; height: auto;">
+                    <h2 class="card-title">Welcome Back!</h2>
+                    <p class="text-muted">Sign in to your account</p>
+                </div>
+                
+                <form method="POST" id="loginForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Enter your password" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="button" class="btn btn-success" id="demoBtn">
+                            <i class="fas fa-play"></i> Try Demo Account
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center">
+                    <p class="mb-0">Don't have an account? 
+                        <a href="{{ url_for('register') }}" class="text-decoration-none">
+                            <strong>Sign up here</strong>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Demo Info -->
+        <div class="card mt-4 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card-body text-center">
+                <h5 class="card-title">
+                    <i class="fas fa-info-circle text-info"></i> Demo Account
+                </h5>
+                <p class="card-text text-muted">
+                    Try the platform instantly with our demo account. No registration required!
+                </p>
+                <small class="text-muted">
+                    Demo credentials: demo@example.com / demo123
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const password = document.getElementById('password');
+        const icon = this.querySelector('i');
+        
+        if (password.type === 'password') {
+            password.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            password.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+    
+    // Demo account functionality
+    document.getElementById('demoBtn').addEventListener('click', function() {
+        document.getElementById('email').value = 'demo@example.com';
+        document.getElementById('password').value = 'demo123';
+        
+        // Add visual feedback
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading Demo...';
+        this.disabled = true;
+        
+        // Submit form after brief delay
+        setTimeout(() => {
+            document.getElementById('loginForm').submit();
+        }, 1000);
+    });
+    
+    // Form submission with loading state
+    document.getElementById('loginForm').addEventListener('submit', function() {
+        const btn = document.getElementById('loginBtn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+        btn.disabled = true;
+    });
+    
+    // Add input animations
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.02)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+        });
+    });
+</script>
+{% endblock %}

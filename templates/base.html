@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TTS-STT Multilingual App{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Animate.css -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        
+        .btn-danger {
+            background: var(--secondary-gradient);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            transform: scale(1.02);
+        }
+        
+        .alert {
+            border-radius: 15px;
+            border: none;
+            animation: slideInDown 0.5s ease;
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .progress-bar {
+            background: var(--success-gradient);
+            border-radius: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-section {
+            background: rgba(255, 255, 255, 0.1), url('/static/images/TTS-STT_onbnard.png');
+            background-size: cover;
+            background-position: center;
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            color: white;
+            margin: 40px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        
+        .spinner-border {
+            animation: spin 1s linear infinite;
+        }
+        
+        .file-upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .file-upload-area:hover {
+            border-color: #764ba2;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Scrollable dropdown styles */
+        .dropdown-menu-scrollable {
+            max-height: 400px;
+            overflow-y: auto;
+            min-width: 280px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .dropdown-header {
+            font-weight: 600;
+            color: #495057;
+            background-color: #e9ecef;
+            padding: 8px 16px;
+            margin: 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <img src="/static/images/logo.png" alt="TTS-STT" height="40" class="me-2">
+                TTS-STT
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if 'user_id' in session %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+
+                    <!-- Services Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="servicesDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cogs"></i> Services
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-scrollable">
+                            <!-- Basic Services -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-volume-up"></i> Text-to-Speech</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts') }}">
+                                <i class="fas fa-microphone-alt"></i> Basic TTS
+                            </a></li>
+
+                            <!-- Popular Language Pairs -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-star"></i> Popular Pairs</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-es') }}">
+                                <i class="fas fa-language"></i> EN → ES
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-fr') }}">
+                                <i class="fas fa-language"></i> EN → FR
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-de') }}">
+                                <i class="fas fa-language"></i> EN → DE
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='es-en') }}">
+                                <i class="fas fa-language"></i> ES → EN
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='fr-en') }}">
+                                <i class="fas fa-language"></i> FR → EN
+                            </a></li>
+
+                            <!-- More Language Pairs -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-globe"></i> More Languages</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-zh') }}">
+                                <i class="fas fa-language"></i> EN → Chinese
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-ja') }}">
+                                <i class="fas fa-language"></i> EN → Japanese
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-pt') }}">
+                                <i class="fas fa-language"></i> EN → Portuguese
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-ru') }}">
+                                <i class="fas fa-language"></i> EN → Russian
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-ar') }}">
+                                <i class="fas fa-language"></i> EN → Arabic
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('tts_language_pair', pair_id='en-it') }}">
+                                <i class="fas fa-language"></i> EN → Italian
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <!-- Speech-to-Text Services -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-microphone"></i> Speech-to-Text</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt') }}">
+                                <i class="fas fa-microphone-alt"></i> Basic STT
+                            </a></li>
+
+                            <!-- Auto-detect Services -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-magic"></i> Auto-Detect</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='auto-en') }}">
+                                <i class="fas fa-language"></i> Auto → English
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='auto-es') }}">
+                                <i class="fas fa-language"></i> Auto → Spanish
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='auto-fr') }}">
+                                <i class="fas fa-language"></i> Auto → French
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='auto-de') }}">
+                                <i class="fas fa-language"></i> Auto → German
+                            </a></li>
+
+                            <!-- Specific Language Pairs -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-exchange-alt"></i> Language Pairs</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='en-es') }}">
+                                <i class="fas fa-language"></i> EN → Spanish
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='es-en') }}">
+                                <i class="fas fa-language"></i> ES → English
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='en-fr') }}">
+                                <i class="fas fa-language"></i> EN → French
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('stt_language_pair', pair_id='fr-en') }}">
+                                <i class="fas fa-language"></i> FR → English
+                            </a></li>
+
+                            <!-- File Management -->
+                            <li><h6 class="dropdown-header"><i class="fas fa-folder"></i> File Management</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('files') }}">
+                                <i class="fas fa-file-alt"></i> Manage Files
+                            </a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('files') }}">
+                            <i class="fas fa-folder"></i> Files
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                <ul class="navbar-nav">
+                    {% if 'user_id' in session %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> {{ session.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('user_profile') }}">
+                                <i class="fas fa-user-edit"></i> Profile
+                            </a></li>
+                            {% if session.get('is_admin') %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><h6 class="dropdown-header">Administration</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}">
+                                <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_users') }}">
+                                <i class="fas fa-users"></i> Manage Users
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_feedback') }}">
+                                <i class="fas fa-comments"></i> Feedback
+                            </a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('login') }}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('register') }}">
+                            <i class="fas fa-user-plus"></i> Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main style="margin-top: 80px; padding: 20px 0;">
+        <div class="container">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show animate__animated animate__slideInDown" role="alert">
+                            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        // Add fade-in animation to cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                }, index * 100);
+            });
+        });
+        
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

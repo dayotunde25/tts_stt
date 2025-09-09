@@ -1,0 +1,797 @@
+{% extends "base.html" %}
+
+{% block title %}TTS-STT - Multilingual Voice Conversion Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section animate__animated animate__fadeIn" style="background-image: url('/static/images/TTS-STT_onbnard.png'); background-size: cover; background-position: center; background-repeat: no-repeat; position: relative;">
+    <div style="background: rgba(0, 0, 0, 0.6); padding: 2rem; border-radius: 10px;">
+        <h1 class="display-4 fw-bold mb-4">
+            <img src="/static/images/Microphone_Icon.png" alt="Microphone" style="width: 2rem; height: 2rem; margin-right: 0.5rem;"> TTS-STT Platform
+        </h1>
+        <p class="lead mb-4">
+            Transform text to speech and speech to text with AI-powered multilingual support
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg animate__animated animate__pulse animate__infinite">
+                <i class="fas fa-rocket"></i> Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="feature-card animate__animated animate__fadeInUp">
+            <div class="feature-icon">
+                <img src="/static/images/TTS_Concept.png" alt="Text to Speech" style="width: 3rem; height: 3rem;">
+            </div>
+            <h4 class="fw-bold mb-3">Text to Speech</h4>
+            <p class="text-muted">
+                Convert your text into natural-sounding speech with support for multiple languages and voices.
+            </p>
+            <ul class="list-unstyled text-start">
+                <li><i class="fas fa-check text-success"></i> Natural voice synthesis</li>
+                <li><i class="fas fa-check text-success"></i> Multiple output formats</li>
+                <li><i class="fas fa-check text-success"></i> File upload support</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="feature-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="feature-icon">
+                <img src="/static/images/STT_Concept.png" alt="Speech to Text" style="width: 3rem; height: 3rem;">
+            </div>
+            <h4 class="fw-bold mb-3">Speech to Text</h4>
+            <p class="text-muted">
+                Transcribe audio files into accurate text with automatic language detection and high precision.
+            </p>
+            <ul class="list-unstyled text-start">
+                <li><i class="fas fa-check text-success"></i> High accuracy transcription</li>
+                <li><i class="fas fa-check text-success"></i> Auto language detection</li>
+                <li><i class="fas fa-check text-success"></i> Multiple audio formats</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="feature-card animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+            <div class="feature-icon">
+                <img src="/static/images/Microphone_Icon.png" alt="Multilingual Support" style="width: 3rem; height: 3rem;">
+            </div>
+            <h4 class="fw-bold mb-3">Multilingual Support</h4>
+            <p class="text-muted">
+                Work with 12 different languages including English, Spanish, French, Arabic, Chinese, Russian, German, Japanese, Portuguese, and African languages.
+            </p>
+            <ul class="list-unstyled text-start">
+                <li><i class="fas fa-check text-success"></i> 12 supported languages</li>
+                <li><i class="fas fa-check text-success"></i> Cultural voice adaptation</li>
+                <li><i class="fas fa-check text-success"></i> Regional accents</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Supported Languages -->
+<div class="card mb-5 animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+    <div class="card-body text-center">
+        <h3 class="card-title mb-4">
+            <i class="fas fa-language"></i> Supported Languages
+        </h3>
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag-usa mb-2"></i><br>
+                    <strong>English</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Spanish</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>French</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Arabic</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Chinese</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Russian</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>German</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Japanese</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Portuguese</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Yoruba</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Hausa</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded">
+                    <i class="fas fa-flag mb-2"></i><br>
+                    <strong>Igbo</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Service Selection -->
+<div class="card mb-5 animate__animated animate__fadeInUp" style="animation-delay: 0.7s;">
+    <div class="card-body">
+        <h3 class="card-title text-center mb-4">
+            <i class="fas fa-exchange-alt"></i> Try Our Services
+        </h3>
+
+        <!-- Service Tabs -->
+        <ul class="nav nav-tabs justify-content-center mb-4" id="serviceTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tts-tab" data-bs-toggle="tab" data-bs-target="#tts-panel" type="button" role="tab" aria-controls="tts-panel" aria-selected="true">
+                    <i class="fas fa-volume-up"></i> Text to Speech
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="stt-tab" data-bs-toggle="tab" data-bs-target="#stt-panel" type="button" role="tab" aria-controls="stt-panel" aria-selected="false">
+                    <i class="fas fa-microphone"></i> Speech to Text
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="serviceTabContent">
+            <!-- TTS Panel -->
+            <div class="tab-pane fade show active" id="tts-panel" role="tabpanel" aria-labelledby="tts-tab">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <form id="ttsForm">
+                            <div class="mb-3">
+                                <label for="ttsText" class="form-label">Enter Text to Convert</label>
+                                <textarea
+                                    class="form-control"
+                                    id="ttsText"
+                                    rows="4"
+                                    placeholder="Type your text here..."
+                                    maxlength="50000"
+                                    required
+                                    aria-describedby="ttsTextHelp"
+                                ></textarea>
+                                <div id="ttsTextHelp" class="form-text">Maximum 50,000 characters</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="ttsSourceLanguage" class="form-label">Source Language</label>
+                                    <select class="form-select" id="ttsSourceLanguage" aria-label="TTS Source Language">
+                                        <option value="auto">Auto-detect</option>
+                                        <option value="en">English</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="it">Italian</option>
+                                        <option value="ha">Hausa</option>
+                                        <option value="ru">Russian</option>
+                                        <option value="de">German</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="pt">Portuguese</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="ttsTargetLanguage" class="form-label">Target Language</label>
+                                    <select class="form-select" id="ttsTargetLanguage" aria-label="TTS Target Language">
+                                        <option value="en">English</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="it">Italian</option>
+                                        <option value="ha">Hausa</option>
+                                        <option value="ru">Russian</option>
+                                        <option value="de">German</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="pt">Portuguese</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="ttsConvertBtn">
+                                    <i class="fas fa-play"></i> Convert to Speech
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- TTS Results -->
+                        <div id="ttsResults" class="mt-4" style="display: none;">
+                            <div class="alert alert-success" role="alert">
+                                <i class="fas fa-check-circle"></i> Conversion successful!
+                                <a href="#" id="ttsDownloadLink" class="alert-link" download>Download Audio</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STT Panel -->
+            <div class="tab-pane fade" id="stt-panel" role="tabpanel" aria-labelledby="stt-tab">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <form id="sttForm">
+                            <div class="mb-3">
+                                <label for="sttFile" class="form-label">Upload Audio File</label>
+                                <input
+                                    class="form-control"
+                                    type="file"
+                                    id="sttFile"
+                                    accept="audio/*"
+                                    required
+                                    aria-describedby="sttFileHelp"
+                                >
+                                <div id="sttFileHelp" class="form-text">Supported formats: MP3, WAV, OGG, M4A, FLAC (max 50MB)</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="sttSourceLanguage" class="form-label">Source Language</label>
+                                    <select class="form-select" id="sttSourceLanguage" aria-label="STT Source Language">
+                                        <option value="auto">Auto-detect</option>
+                                        <option value="en">English</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="it">Italian</option>
+                                        <option value="ha">Hausa</option>
+                                        <option value="ru">Russian</option>
+                                        <option value="de">German</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="pt">Portuguese</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="sttTargetLanguage" class="form-label">Target Language</label>
+                                    <select class="form-select" id="sttTargetLanguage" aria-label="STT Target Language">
+                                        <option value="en">English</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="it">Italian</option>
+                                        <option value="ha">Hausa</option>
+                                        <option value="ru">Russian</option>
+                                        <option value="de">German</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="pt">Portuguese</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="sttConvertBtn">
+                                    <i class="fas fa-microphone"></i> Convert to Text
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- STT Results -->
+                        <div id="sttResults" class="mt-4" style="display: none;">
+                            <div class="alert alert-success" role="alert">
+                                <i class="fas fa-check-circle"></i> Conversion successful!
+                            </div>
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Transcribed Text:</h6>
+                                    <p class="card-text" id="sttTextResult"></p>
+                                    <small class="text-muted" id="sttLanguageResult"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div class="card animate__animated animate__fadeInUp" style="animation-delay: 0.8s;">
+    <div class="card-body">
+        <h3 class="card-title text-center mb-4">
+            <i class="fas fa-cogs"></i> How It Works
+        </h3>
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <img src="/static/images/Text_Document_Icon.png" alt="Register" style="width: 3rem; height: 3rem;">
+                </div>
+                <h5>1. Register</h5>
+                <p class="text-muted">Create your free account to get started</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <img src="/static/images/TTS_Workflow.png" alt="TTS Workflow" style="width: 4rem; height: auto;">
+                </div>
+                <h5>2. Text to Speech</h5>
+                <p class="text-muted">Upload text and convert to audio</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <img src="/static/images/STT_Workflow.png" alt="STT Workflow" style="width: 4rem; height: auto;">
+                </div>
+                <h5>3. Speech to Text</h5>
+                <p class="text-muted">Upload audio and convert to text</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <img src="/static/images/Download_Icon.png" alt="Download" style="width: 3rem; height: 3rem;">
+                </div>
+                <h5>4. Download</h5>
+                <p class="text-muted">Get your converted files instantly</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Demo Activity -->
+<div class="card mb-5 animate__animated animate__fadeInUp" style="animation-delay: 0.9s;">
+    <div class="card-body">
+        <h3 class="card-title text-center mb-4">
+            <i class="fas fa-history"></i> Recent Demo Activity
+        </h3>
+        <div id="demoActivityContainer">
+            <div class="text-center py-4">
+                <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                <p class="text-muted">Loading recent activity...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="text-center mt-5">
+    <h3 class="mb-4">Ready to Transform Your Content?</h3>
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+        <i class="fas fa-rocket"></i> Start Converting Now
+    </a>
+    <a href="#features" class="btn btn-outline-light btn-lg">
+        <i class="fas fa-info-circle"></i> Learn More
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe feature cards for scroll animation
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+
+    // Observe language cards for staggered animation
+    document.querySelectorAll('.bg-light.rounded').forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = `opacity 0.5s ease ${index * 0.1}s, transform 0.5s ease ${index * 0.1}s`;
+        observer.observe(card);
+    });
+
+    // Add smooth scrolling with offset
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            const offset = 80; // Account for fixed navbar
+            const targetPosition = target.offsetTop - offset;
+
+            window.scrollTo({
+                top: targetPosition,
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Enhanced hover effects with ripple effect
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.addEventListener('mouseenter', function(e) {
+            this.style.transform = 'translateY(-12px) scale(1.03)';
+            this.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)';
+
+            // Add ripple effect
+            const ripple = document.createElement('div');
+            ripple.style.position = 'absolute';
+            ripple.style.borderRadius = '50%';
+            ripple.style.background = 'rgba(255,255,255,0.3)';
+            ripple.style.transform = 'scale(0)';
+            ripple.style.animation = 'ripple 0.6s linear';
+            ripple.style.left = (e.offsetX - 10) + 'px';
+            ripple.style.top = (e.offsetY - 10) + 'px';
+            ripple.style.width = '20px';
+            ripple.style.height = '20px';
+
+            this.style.position = 'relative';
+            this.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+            this.style.boxShadow = '';
+        });
+    });
+
+    // Add CSS for ripple animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Parallax effect for hero section
+    window.addEventListener('scroll', function() {
+        const hero = document.querySelector('.hero-section');
+        if (hero) {
+            const scrolled = window.pageYOffset;
+            hero.style.backgroundPositionY = -(scrolled * 0.5) + 'px';
+        }
+    });
+
+    // Service Selection JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        // TTS Form Handler
+        const ttsForm = document.getElementById('ttsForm');
+        const ttsConvertBtn = document.getElementById('ttsConvertBtn');
+        const ttsResults = document.getElementById('ttsResults');
+        const ttsDownloadLink = document.getElementById('ttsDownloadLink');
+
+        ttsForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const text = document.getElementById('ttsText').value.trim();
+            const sourceLanguage = document.getElementById('ttsSourceLanguage').value;
+            const targetLanguage = document.getElementById('ttsTargetLanguage').value;
+
+            if (!text) {
+                alert('Please enter some text to convert.');
+                return;
+            }
+
+            // Show loading state
+            ttsConvertBtn.disabled = true;
+            ttsConvertBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+            try {
+                const response = await fetch('/api/demo/tts/convert', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        source_language: sourceLanguage,
+                        target_language: targetLanguage,
+                        output_format: 'mp3'
+                    })
+                });
+
+                if (response.ok) {
+                    // Create blob from response
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+
+                    // Set download link
+                    ttsDownloadLink.href = url;
+                    ttsDownloadLink.download = `tts_${sourceLanguage}_to_${targetLanguage}.mp3`;
+
+                    // Show results
+                    ttsResults.style.display = 'block';
+
+                    // Scroll to results
+                    ttsResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    const error = await response.json();
+                    alert('TTS conversion failed: ' + (error.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('TTS conversion error:', error);
+                alert('An error occurred during conversion. Please try again.');
+            } finally {
+                // Reset button state
+                ttsConvertBtn.disabled = false;
+                ttsConvertBtn.innerHTML = '<i class="fas fa-play"></i> Convert to Speech';
+            }
+        });
+
+        // STT Form Handler
+        const sttForm = document.getElementById('sttForm');
+        const sttConvertBtn = document.getElementById('sttConvertBtn');
+        const sttResults = document.getElementById('sttResults');
+        const sttTextResult = document.getElementById('sttTextResult');
+        const sttLanguageResult = document.getElementById('sttLanguageResult');
+
+        sttForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const fileInput = document.getElementById('sttFile');
+            const sourceLanguage = document.getElementById('sttSourceLanguage').value;
+            const targetLanguage = document.getElementById('sttTargetLanguage').value;
+
+            if (!fileInput.files[0]) {
+                alert('Please select an audio file to convert.');
+                return;
+            }
+
+            const file = fileInput.files[0];
+
+            // Validate file size (50MB limit)
+            if (file.size > 50 * 1024 * 1024) {
+                alert('File size exceeds 50MB limit.');
+                return;
+            }
+
+            // Show loading state
+            sttConvertBtn.disabled = true;
+            sttConvertBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+            try {
+                const formData = new FormData();
+                formData.append('audio', file);
+                formData.append('source_language', sourceLanguage);
+                formData.append('target_language', targetLanguage);
+
+                const response = await fetch('/api/demo/stt/convert', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    // Display original transcription
+                    let resultText = `Original (${result.original.language}): ${result.original.text}`;
+
+                    // Display translation if available
+                    if (result.translation && result.translation.text) {
+                        resultText += `\n\nTranslation (${result.translation.language.toUpperCase()}): ${result.translation.text}`;
+                    }
+
+                    sttTextResult.textContent = resultText;
+                    sttLanguageResult.textContent = `Language Pair: ${sourceLanguage} → ${targetLanguage}`;
+                    sttResults.style.display = 'block';
+
+                    // Scroll to results
+                    sttResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    alert('STT conversion failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('STT conversion error:', error);
+                alert('An error occurred during conversion. Please try again.');
+            } finally {
+                // Reset button state
+                sttConvertBtn.disabled = false;
+                sttConvertBtn.innerHTML = '<i class="fas fa-microphone"></i> Convert to Text';
+            }
+        });
+
+        // File input validation
+        document.getElementById('sttFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const allowedTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4', 'audio/flac'];
+                if (!allowedTypes.includes(file.type) && !file.name.match(/\.(mp3|wav|ogg|m4a|flac)$/i)) {
+                    alert('Please select a valid audio file (MP3, WAV, OGG, M4A, or FLAC).');
+                    e.target.value = '';
+                }
+            }
+        });
+
+        // Character counter for TTS text
+        document.getElementById('ttsText').addEventListener('input', function(e) {
+            const maxLength = 50000;
+            const currentLength = e.target.value.length;
+            const helpText = document.getElementById('ttsTextHelp');
+
+            if (currentLength > maxLength * 0.9) {
+                helpText.textContent = `${currentLength}/${maxLength} characters (approaching limit)`;
+                helpText.style.color = currentLength >= maxLength ? 'red' : 'orange';
+            } else {
+                helpText.textContent = `Maximum ${maxLength} characters`;
+                helpText.style.color = '';
+            }
+        });
+
+        // Tab accessibility improvements
+        const tabButtons = document.querySelectorAll('#serviceTabs .nav-link');
+        tabButtons.forEach(button => {
+            button.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        });
+
+        // Load and display demo activity
+        loadDemoActivity();
+
+        async function loadDemoActivity() {
+            try {
+                const response = await fetch('/api/demo/activity?limit=5');
+                const data = await response.json();
+
+                if (response.ok && data.activities) {
+                    displayDemoActivity(data.activities);
+                } else {
+                    displayDemoActivity([]);
+                }
+            } catch (error) {
+                console.error('Failed to load demo activity:', error);
+                displayDemoActivity([]);
+            }
+        }
+
+        function displayDemoActivity(activities) {
+            const container = document.getElementById('demoActivityContainer');
+
+            if (activities.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Recent Activity</h5>
+                        <p class="text-muted">Try our services above to see your conversions here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-cog"></i> Type</th>
+                                <th><i class="fas fa-language"></i> Language</th>
+                                <th><i class="fas fa-clock"></i> Time</th>
+                                <th><i class="fas fa-file"></i> Input</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            activities.forEach(activity => {
+                const typeIcon = activity.conversion_type === 'tts' ? 'volume-up' : 'microphone';
+                const typeBadge = activity.conversion_type === 'tts' ? 'primary' : 'success';
+                const typeText = activity.conversion_type.toUpperCase();
+
+                const timeAgo = getTimeAgo(activity.created_at);
+                const inputText = activity.input_text || activity.input_filename || 'N/A';
+
+                html += `
+                    <tr>
+                        <td>
+                            <span class="badge bg-${typeBadge}">
+                                <i class="fas fa-${typeIcon}"></i> ${typeText}
+                            </span>
+                        </td>
+                        <td>${activity.language || 'N/A'}</td>
+                        <td><small class="text-muted">${timeAgo}</small></td>
+                        <td>
+                            <small class="text-muted">
+                                ${inputText.length > 30 ? inputText.substring(0, 30) + '...' : inputText}
+                            </small>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <small class="text-muted">Activity from the last 7 days</small>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const activityTime = new Date(timestamp);
+            const diffMs = now - activityTime;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return `${diffDays}d ago`;
+        }
+
+        // Refresh demo activity after successful conversions
+        function refreshDemoActivity() {
+            setTimeout(() => {
+                loadDemoActivity();
+            }, 1000); // Small delay to ensure database is updated
+        }
+
+        // Hook into conversion success to refresh activity
+        const originalTtsFetch = window.fetch;
+        window.fetch = function(...args) {
+            return originalTtsFetch.apply(this, args).then(response => {
+                if (args[0] && args[0].includes('/api/demo/')) {
+                    refreshDemoActivity();
+                }
+                return response;
+            });
+        };
+    });
+</script>
+{% endblock %}
