@@ -63,7 +63,7 @@ chmod +x setup.sh
 
 4. **Run the application**:
    ```bash
-   python app.py
+   python app_flask.py
    ```
 
 5. **Access the application**:
